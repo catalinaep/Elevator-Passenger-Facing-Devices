@@ -1,62 +1,78 @@
-import Panel.ElevatorPanel;
-import Panel.ElevatorPanelGUI;
-import Panel.FloorPanel;
+import Panel.ElevatorPanel.ElevatorPanel;
+import Panel.FloorPanel.FloorPanel;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import testing.Manager;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Runs the one floor demonstration of the passenger facing devices
  */
 public class Main extends Application {
+    private Manager manager;
+    private Thread scriptThread;
+
+    public static void main(String[] args) { launch(args); }
+
     @Override
-    public void start(Stage stage) {
-        ElevatorPanelGUI elevatorGUI = new ElevatorPanelGUI();
-        ElevatorPanel elevatorPanel = new ElevatorPanel(1, elevatorGUI);
-        FloorPanel floorPanel = new FloorPanel("4");
+    public void start(Stage stage) throws Exception {
+        List<String> args = getParameters().getRaw();
+        if (args.size() != 3) {
+            System.out.println("Usage: java Main <ip> <port> <test-file>");
+            Platform.exit();
+            return;
+        }
 
-        // the elevator state for elevator #1
-        elevatorPanel.updateFloorDisplay(1);
-        elevatorPanel.updateDirDisplay(ElevatorPanelGUI.Direction.IDLE);
+        String ip = args.get(0);
+        int port = Integer.parseInt(args.get(1));
+        Path testScript = Path.of(args.get(2));
+        List<String> commands = Files.readAllLines(testScript);
 
-        // The panel displays the state of all 4 elevators, started at a random state for now
-        floorPanel.updateElevatorStatus(1, 1, ElevatorPanelGUI.Direction.IDLE);
-        floorPanel.updateElevatorStatus(2, 4, ElevatorPanelGUI.Direction.UP);
-        floorPanel.updateElevatorStatus(3, 7, ElevatorPanelGUI.Direction.DOWN);
-        floorPanel.updateElevatorStatus(4, 10, ElevatorPanelGUI.Direction.IDLE);
+        manager = new Manager(ip, port);
 
-        floorPanel.setDirectionRequestHandler(direction -> {
-            elevatorPanel.updateDirDisplay(direction);
-            floorPanel.updateElevatorStatus(1, 1, direction);
-        });
+        ElevatorPanel elevatorPanel = new ElevatorPanel(1);
+        manager.addElevatorPanel(elevatorPanel);
+        VBox elevatorRoot = new VBox(10, new Label("Elevator 1"), elevatorPanel.getGui());
+        elevatorRoot.setPadding(new Insets(15));
 
-        Label interiorTitle = new Label("Interior Panel");
-        interiorTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        VBox elevatorColumn = new VBox(8, interiorTitle, elevatorGUI.getView());
-        elevatorColumn.setAlignment(Pos.TOP_CENTER);
-
-        Label floorPanelTitle = new Label("Floor Panel");
-        floorPanelTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        VBox landingColumn = new VBox(8, floorPanelTitle, floorPanel.getComponents());
-        landingColumn.setAlignment(Pos.TOP_CENTER);
-
-        HBox root = new HBox(28, elevatorColumn, landingColumn);
-        root.setAlignment(Pos.TOP_CENTER);
-        root.setPadding(new Insets(24));
-        root.setStyle("-fx-background-color: #f8f8f8;");
-
-        Scene scene = new Scene(root, 660, 680);
-        stage.setTitle("Passenger Facing Devices");
-        stage.setScene(scene);
+        stage.setTitle("Elevator 1 Panel");
+        stage.setScene(new Scene(elevatorRoot));
         stage.show();
+
+        FloorPanel floorPanel = new FloorPanel(1);
+        manager.addFloorPanel(floorPanel);
+        VBox floorRoot = new VBox(10, new Label("Floor 1 Panel"), floorPanel.getGui());
+        floorRoot.setPadding(new Insets(15));
+
+        Stage floorStage = new Stage();
+        floorStage.setTitle("Floor 1 Panel");
+        floorStage.setScene(new Scene(floorRoot));
+        floorStage.show();
+
+        scriptThread = new Thread(() -> {
+            try {
+                manager.run(commands);
+            } catch (Exception e) {
+                System.err.println("Test script failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }, "manager-test-script");
+
+        scriptThread.setDaemon(true);
+        scriptThread.start();
     }
 
-    public static void main(String[] args) {
-        launch(args);
+    @Override
+    public void stop() throws Exception {
+        if (scriptThread != null) scriptThread.interrupt();
+        if (manager != null) manager.close();
     }
 }

@@ -10,16 +10,17 @@ import java.net.URL;
  * Implements the sound effects needed for the buzzer and ding function
  * @author Amber Smith
  */
-final class SoundEffects {
+public final class SoundEffects {
     private static final String DING_PATH = "/ding.mp3";
+    private static final String BUZZER_PATH = "/buzzer.wav";
     private static MediaPlayer buzzerPlayer;
 
     private SoundEffects() {}
 
     // the method to make the ding sound play on javafx
-    static void playDing() {
+    public static void playDing() {
         runOnFxThread(() -> {
-            MediaPlayer player = createPlayer();
+            MediaPlayer player = createPlayer(DING_PATH);
             if (player == null) return;
 
             player.setOnEndOfMedia(() -> dispose(player));
@@ -29,10 +30,10 @@ final class SoundEffects {
     }
 
     // play the buzzer sound effect on javafx
-    static void startBuzzer() {
+    public static void startBuzzer() {
         runOnFxThread(() -> {
             clearBuzzer();
-            MediaPlayer player = createPlayer();
+            MediaPlayer player = createPlayer(BUZZER_PATH);
             if (player == null) return;
 
             buzzerPlayer = player;
@@ -46,11 +47,11 @@ final class SoundEffects {
     }
 
     // stop the buzzer sound
-    static void stopBuzzer() { runOnFxThread(SoundEffects::clearBuzzer); }
+    public static void stopBuzzer() { runOnFxThread(SoundEffects::clearBuzzer); }
 
     // creates the media player object that plays the sound on javafx
-    private static MediaPlayer createPlayer() {
-        URL resource = SoundEffects.class.getResource(DING_PATH);
+    private static MediaPlayer createPlayer(String soundPath) {
+        URL resource = SoundEffects.class.getResource(soundPath);
         if (resource == null) return null;
 
         try {
