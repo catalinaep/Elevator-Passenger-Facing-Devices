@@ -7,7 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import testing.Manager;
+import testing.PassengerDevicesManager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,8 +16,8 @@ import java.util.List;
 /**
  * Runs the one floor demonstration of the passenger facing devices
  */
-public class Main extends Application {
-    private Manager manager;
+public class PassengerFacingMain extends Application {
+    private PassengerDevicesManager passengerDevicesManager;
     private Thread scriptThread;
 
     public static void main(String[] args) { launch(args); }
@@ -36,10 +36,10 @@ public class Main extends Application {
         Path testScript = Path.of(args.get(2));
         List<String> commands = Files.readAllLines(testScript);
 
-        manager = new Manager(ip, port);
+        passengerDevicesManager = new PassengerDevicesManager(ip, port);
 
         ElevatorPanel elevatorPanel = new ElevatorPanel(1);
-        manager.addElevatorPanel(elevatorPanel);
+        passengerDevicesManager.addElevatorPanel(elevatorPanel);
         VBox elevatorRoot = new VBox(10, new Label("Elevator 1"), elevatorPanel.getGui());
         elevatorRoot.setPadding(new Insets(15));
 
@@ -48,7 +48,7 @@ public class Main extends Application {
         stage.show();
 
         FloorPanel floorPanel = new FloorPanel(1);
-        manager.addFloorPanel(floorPanel);
+        passengerDevicesManager.addFloorPanel(floorPanel);
         VBox floorRoot = new VBox(10, new Label("Floor 1 Panel"), floorPanel.getGui());
         floorRoot.setPadding(new Insets(15));
 
@@ -59,7 +59,7 @@ public class Main extends Application {
 
         scriptThread = new Thread(() -> {
             try {
-                manager.run(commands);
+                passengerDevicesManager.run(commands);
             } catch (Exception e) {
                 System.err.println("Test script failed: " + e.getMessage());
                 e.printStackTrace();
@@ -73,6 +73,6 @@ public class Main extends Application {
     @Override
     public void stop() throws Exception {
         if (scriptThread != null) scriptThread.interrupt();
-        if (manager != null) manager.close();
+        if (passengerDevicesManager != null) passengerDevicesManager.close();
     }
 }

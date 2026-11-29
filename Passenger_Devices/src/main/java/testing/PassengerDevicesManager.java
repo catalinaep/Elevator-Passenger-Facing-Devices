@@ -11,7 +11,7 @@ import java.io.*;
 import java.net.Socket;
 import java.util.*;
 
-public class Manager implements AutoCloseable {
+public class PassengerDevicesManager implements AutoCloseable {
     private record Subscription(int topic, int subtopic) { }
 
     private final Socket socket;
@@ -27,22 +27,22 @@ public class Manager implements AutoCloseable {
     private final Map<Integer, FloorPanel> floorPanels = new HashMap<>();
 
     // topics for elevator panels
-    private static final int CAR_BUTTON_PRESSED = 10;
+    private static final int CAR_CALL = 6;
     private static final int CAR_BUTTON_RESET = 11;
     private static final int CAR_KEY_STATE = 12;
     private static final int CAR_DING = 13;
     private static final int CAR_BUZZER = 14;
     private static final int CAR_FLOOR_DISPLAY = 15;
-    private static final int CAR_DIRECTION_DISPLAY = 16;
+    private static final int CAR_DIRECTION = 4;
 
     // topics for floor panels
-    private static final int HALL_CALL = 20;
+    private static final int HALL_CALL = 5;
     private static final int FLOOR_DING = 21;
     private static final int HALL_REQUEST_STATE = 22;
     private static final int ELEVATOR_STATUS = 23;
     private static final int FLOOR_ALARM_STATE = 24;
 
-    public Manager(String ip, int port) throws IOException {
+    public PassengerDevicesManager(String ip, int port) throws IOException {
         socket = new Socket(ip,port);
         socket.setSoTimeout(1000);
 
@@ -126,7 +126,7 @@ public class Manager implements AutoCloseable {
     private boolean isPanelTopic(int topic) {
         return switch (topic) {
             case CAR_BUTTON_RESET, CAR_DING, CAR_BUZZER,
-                 CAR_FLOOR_DISPLAY, CAR_DIRECTION_DISPLAY,
+                 CAR_FLOOR_DISPLAY, CAR_DIRECTION,
                  FLOOR_DING, HALL_REQUEST_STATE, ELEVATOR_STATUS -> true;
             default -> false;
         };
@@ -186,7 +186,7 @@ public class Manager implements AutoCloseable {
                 }
             }
             case CAR_FLOOR_DISPLAY -> elevatorPanels.get(elevatorNumber).updateFloorDisplay((int) value);
-            case CAR_DIRECTION_DISPLAY -> elevatorPanels.get(elevatorNumber).updateDirDisplay(Direction.fromValue(value));
+            case CAR_DIRECTION -> getElevatorPanel(elevatorNumber).updateDirDisplay(Direction.fromValue(value));
             
             // floor panel commands
             case FLOOR_DING -> floorPanels.get(elevatorNumber).ding();
@@ -222,7 +222,7 @@ public class Manager implements AutoCloseable {
         elevatorPanels.put(elevatorNumber, panel);
         panel.setFloorButtonRequestHandler(floorNumber -> {
             try {
-                publish(CAR_BUTTON_PRESSED, elevatorNumber, floorNumber);
+                publish(CAR_CALL, elevatorNumber, floorNumber);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -242,7 +242,8 @@ public class Manager implements AutoCloseable {
         floorPanels.put(floorNumber, panel);
         panel.setDirectionRequestHandler(direction -> {
             try {
-                publish(HALL_CALL, floorNumber, direction.toValue());
+                long value = ((long) floorNumber << 2 | direction.toValue());
+                publish(HALL_CALL, 0, value);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
