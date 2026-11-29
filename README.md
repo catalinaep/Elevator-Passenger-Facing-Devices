@@ -1,92 +1,117 @@
-# Passenger Facing Devices
+# Building the Elevator Project
 
-This application provides the passenger facing devices of the elevator:
+Build the entire elevator project, including each team's individual piece.
 
-- an **elevator panel** inside an elevator car and allows a passenger chooses a destination floor
-- a **floor panel** is at a building floor and allows a passenger to request an elevator direction.
+## Repository layout
 
-Both devices allow the passenger to view relevant information about the elevator status.
+```
+elevator/
+├── pom.xml                      Root pom.xml build
+├── build/                       POMs that build each submodule
+│   ├── software-bus/pom.xml
+│   ├── elevator-motion/pom.xml
+│   ├── elevator-door-assembly/pom.xml
+│   └── command-center/pom.xml
+├── Passenger_Devices/           Pasenger Facing Devices
+│   ├── pom.xml
+│   ├── src/main/java/...
+│   └── test-script.txt
+├── Software_Bus/                Git submodule (untouched)
+├── Elevator_Motion/             Git submodule (untouched)
+├── Elevator_Door_Assembly/      Git submodule (untouched)
+└── Command_Center/              Git submodule (untouched)
+```
 
-## Directions to Run
+| Maven artifactId         | Source it builds                                   | Entry point                  |
+|--------------------------|----------------------------------------------------|------------------------------|
+| `Software_Bus`           | `Software_Bus/src`                                 | `SoftwareBus.SBMain`         |
+| `Elevator_Motion`        | `Elevator_Motion/src` + `resources`                | `Main`                       |
+| `Elevator_Door_Assembly` | `Elevator_Door_Assembly/src` + `control-center/src`| `Main`                       |
+| `command-center`         | `Command_Center/command-center/src`                | `commandcenter.Main`         |
+| `Passenger_Devices`      | `Passenger_Devices/src`                            | `PassengerFacingMain`        |
 
-Open two terminals in the repository directory.
+Build output goes to each source's own build folder, for example `build/software-bus/target/`.
 
-### 1. Start the Software Bus
+## 1. Build everything
+
+From the repo root:
 
 ```bash
-mvn compile
-mvn exec:java -Dexec.mainClass=SoftwareBus.SBMain "-Dexec.args=6000"
+mvn clean install
 ```
 
-### 2. Start the passenger-panel application
+This compiles all five modules and installs them into your local Maven repository (`~/.m2`). `Passenger_Devices` needs the installed `Software_Bus` jar.
 
-In a second terminal:
+## 2. Build one piece of the elevator
+
+Use `-pl` with the artifactId. Run from the repo root.
 
 ```bash
-mvn javafx:run "-Djavafx.args=127.0.0.1 6000 test-script.txt"
+mvn -pl :Software_Bus clean install
+mvn -pl :Elevator_Motion clean install
+mvn -pl :Elevator_Door_Assembly clean install
+mvn -pl :command-center clean install
+mvn -pl :Passenger_Devices clean install
 ```
 
-## Test-script format
+`Passenger_Devices` depends on `Software_Bus`. Install `Software_Bus` first (or build both in one command):
 
-`Manager` reads one command per line. Blank lines and lines beginning with `#` are ignored.
-
-| Command | Format | Meaning |
-|---|---|---|
-| Subscribe | `SUBSCRIBE <topic> <subtopic>` | Subscribe to one message channel. |
-| Publish | `POST <topic> <subtopic> <value>` | Send a message to the bus. |
-| Retrieve | `GET <topic> <subtopic>` | Retrieve and distribute the next message for that channel. |
-| Pause | `SLEEP <milliseconds>` | Wait before the next command. |
-
-For a test message, subscribe first, publish the message, then retrieve it:
-
-```text
-SUBSCRIBE 15 1
-POST 15 1 5
-GET 15 1
+```bash
+mvn -pl :Software_Bus,:Passenger_Devices clean install
 ```
 
-This tells elevator panel 1 to show floor 5.
+## 3. Run each piece
 
-## Software Bus Message Format
+Start the Software Bus first, since everything else connects to it. Use a separate terminal for each program.
 
-Every message contains the following:
+### Software Bus (port 6000)
 
-```text
-topic: what action/event the message represents
-subtopic: which elevator or floor is involved
-value: the data for that action/event
+```bash
+mvn -pl :Software_Bus compile exec:java -Dexec.mainClass=SoftwareBus.SBMain "-Dexec.args=6000"
 ```
 
-### Elevator-panel topics (the panel inside the elevator)
+Alternative without Maven's launcher, after it has been compiled:
 
-For all topics starting with `CAR`, the subtopic is the elevator number. The valid values are 1-4.
+```bash
+java -cp build/software-bus/target/classes SoftwareBus.SBMain 6000
+```
 
-| Topic | Name | Value | Message Direction            |
-|---:|---|---|------------------------------|
-| 10 | `CAR_BUTTON_PRESSED` | destination floor | Elevator panel to controller |
-| 11 | `CAR_BUTTON_RESET` | floor button to turn off | Controller to elevator panel |
-| 12 | `CAR_KEY_STATE` | `0` removed, `1` inserted | Elevator panel to controller |
-| 13 | `CAR_DING` | `0` (unused) | Controller to elevator panel |
-| 14 | `CAR_BUZZER` | `0` stop, `1` play | Controller to elevator panel |
-| 15 | `CAR_FLOOR_DISPLAY` | floor number to display | Controller to elevator panel |
-| 16 | `CAR_DIRECTION_DISPLAY` | direction code | Controller to elevator panel |
+### Passenger Facing Devices
 
-### Floor-panel topics (outside an elevator)
+Install `Software_Bus` once (and again whenever it changes):
 
-For all the `HALL` and `FLOOR` topics, the subtopic is the floor number. Valid values are 1-10.
+```bash
+mvn -pl :Software_Bus install
+```
 
-| Topic | Name | Value | Direction |
-|---:|---|---|---|
-| 20 | `HALL_CALL` | direction code | Floor panel to controller |
-| 21 | `FLOOR_DING` | `0` (unused) | Controller to floor panel |
-| 22 | `HALL_REQUEST_STATE` | direction code | Controller to floor panel |
-| 23 | `ELEVATOR_STATUS` | packed floor and direction | Controller to every floor panel |
-| 24 | `FLOOR_ALARM_STATE` | `0` off, `1` on | Floor panel to controller |
+Then run the panels:
 
-### Direction values
+```bash
+mvn -pl :Passenger_Devices javafx:run "-Djavafx.args=127.0.0.1 6000 test-script.txt"
+```
 
-| Value | Direction |
-|---:|---|
-| 0 | `IDLE` |
-| 1 | `UP` |
-| 2 | `DOWN` |
+Arguments are `<bus host> <bus port> <script file>`. The script path is relative to `Passenger_Devices/`, so `test-script.txt` must live in that folder.
+
+### Command Center
+
+```bash
+mvn -pl :command-center javafx:run
+```
+
+Check `Command_Center/README.md` for any bus host or port arguments. If it takes them, pass them with `"-Djavafx.args=..."` as above.
+
+### Elevator Motion
+
+```bash
+mvn -pl :Elevator_Motion javafx:run
+```
+
+See `Elevator_Motion/README.md` for arguments and for the harness and check classes under `src/checks` and `src/harness`.
+
+### Elevator Door Assembly
+
+```bash
+mvn -pl :Elevator_Door_Assembly javafx:run
+```
+
+The module also contains a `Makefile` from the original team, which is not used by this build. See `Elevator_Door_Assembly/README.md` for usage and arguments.
