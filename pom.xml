@@ -9,10 +9,10 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>Software_Bus</module>
-        <module>Elevator_Motion</module>
-        <module>Elevator_Door_Assembly</module>
-        <module>Command_Center/command-center</module>
+        <module>build/software-bus</module>
+        <module>build/elevator-motion</module>
+        <module>build/elevator-door-assembly</module>
+        <module>build/command-center</module>
         <module>Passenger_Devices</module>
     </modules>
 
