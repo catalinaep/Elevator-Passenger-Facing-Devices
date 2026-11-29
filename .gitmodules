@@ -7,3 +7,6 @@
 [submodule "Elevator_Door_Assembly"]
 	path = Elevator_Door_Assembly
 	url = https://github.com/chuongng25/CS460-Elevator-Door.git
+[submodule "Elevator_Motion"]
+	path = Elevator_Motion
+	url = https://github.com/nevdiaz/ElevatorMotion.git
