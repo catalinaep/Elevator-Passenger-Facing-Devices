@@ -1,0 +1,62 @@
+# Passenger-facing devices test script (Software Bus message catalog topics)
+#
+# Format:
+#   POST <topic> <subtopic> <payload byte 1> [<payload byte 2> ...]
+#   PAUSE <milliseconds>
+# Topics can be names from Utilities/Topics.java or numbers.
+# Subtopic is the elevator number (1-4), or 0 for building-wide messages.
+# Payload bytes follow the catalog: P1, P2, P3 ...
+#
+# This script plays the other teams' parts, so the panels can be tested on their own.
+# The bus never echoes a client's own messages, so POSTs on topics the panels display
+# are also shown on the panels directly. Every POST is also sent to the bus, so the
+# other programs (Command Center, Motion, Door) will see these messages too.
+#
+# Panels under test: elevator panel 1 and floor panel 1.
+
+PAUSE 2000
+
+# ---- Part 1: what the panels display ----
+
+# CABIN_STATUS  P1 stopped (1 = yes), P2 floor, P3 direction (0 idle, 1 up, 2 down)
+POST CABIN_STATUS 1 0 3 1
+PAUSE 2000
+POST CABIN_STATUS 1 0 7 2
+PAUSE 2000
+POST CABIN_STATUS 1 1 1 0
+PAUSE 2000
+
+# ARRIVAL_CHIME  P1 floor, P2 leaving direction (0 none, 1 up, 2 down)
+POST ARRIVAL_CHIME 1 1 0
+PAUSE 2000
+
+# BUZZER  P1 0 off / 1 on
+POST BUZZER 1 1
+PAUSE 2000
+POST BUZZER 1 0
+PAUSE 2000
+
+# CLEAR_BUTTONS  P1 elevator panel button (floor)
+POST CLEAR_BUTTONS 1 5
+PAUSE 2000
+
+# CLEAR_REQUEST (subtopic 0)  P1 hallway floor, P2 button (1 up, 2 down, 3 both)
+POST CLEAR_REQUEST 0 1 3
+PAUSE 2000
+
+# ---- Part 2: drive the other programs ----
+
+# CABIN_CALL  P1 floor: Elevator Motion should move car 1 to floor 5
+POST CABIN_CALL 1 5
+PAUSE 20000
+
+# FIRE (subtopic 0)  P1 1 = fire alert, 0 = reset: Command Center should show the alarm
+POST FIRE 0 1
+PAUSE 5000
+POST FIRE 0 0
+PAUSE 2000
+
+# DOOR_COMMAND  P1 0 close / 1 open: the door should open, then close
+POST DOOR_COMMAND 1 1
+PAUSE 5000
+POST DOOR_COMMAND 1 0
