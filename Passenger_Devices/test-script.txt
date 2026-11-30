@@ -1,101 +1,62 @@
-# Passenger-facing device test: elevator 1 and floor panel 1
+# Passenger-facing devices test script (Software Bus message catalog topics)
+#
+# Format:
+#   POST <topic> <subtopic> <payload byte 1> [<payload byte 2> ...]
+#   PAUSE <milliseconds>
+# Topics can be names from Utilities/Topics.java or numbers.
+# Subtopic is the elevator number (1-4), or 0 for building-wide messages.
+# Payload bytes follow the catalog: P1, P2, P3 ...
+#
+# This script plays the other teams' parts, so the panels can be tested on their own.
+# The bus never echoes a client's own messages, so POSTs on topics the panels display
+# are also shown on the panels directly. Every POST is also sent to the bus, so the
+# other programs (Command Center, Motion, Door) will see these messages too.
+#
+# Panels under test: elevator panel 1 and floor panel 1.
 
-# Elevator panel to controller
-SUBSCRIBE 10 1
-POST 10 1 5
-GET 10 1
-PAUSE 2000
-
-SUBSCRIBE 12 1
-POST 12 1 1
-GET 12 1
-PAUSE 2000
-POST 12 1 0
-GET 12 1
-PAUSE 2000
-
-# Controller to elevator panel
-SUBSCRIBE 11 1
-POST 11 1 5
-GET 11 1
 PAUSE 2000
 
-SUBSCRIBE 13 1
-POST 13 1 0
-GET 13 1
+# ---- Part 1: what the panels display ----
+
+# CABIN_STATUS  P1 stopped (1 = yes), P2 floor, P3 direction (0 idle, 1 up, 2 down)
+POST CABIN_STATUS 1 0 3 1
+PAUSE 2000
+POST CABIN_STATUS 1 0 7 2
+PAUSE 2000
+POST CABIN_STATUS 1 1 1 0
 PAUSE 2000
 
-SUBSCRIBE 14 1
-POST 14 1 1
-GET 14 1
-PAUSE 2000
-POST 14 1 0
-GET 14 1
+# ARRIVAL_CHIME  P1 floor, P2 leaving direction (0 none, 1 up, 2 down)
+POST ARRIVAL_CHIME 1 1 0
 PAUSE 2000
 
-SUBSCRIBE 15 1
-POST 15 1 1
-GET 15 1
+# BUZZER  P1 0 off / 1 on
+POST BUZZER 1 1
 PAUSE 2000
-POST 15 1 5
-GET 15 1
-PAUSE 2000
-POST 15 1 10
-GET 15 1
+POST BUZZER 1 0
 PAUSE 2000
 
-SUBSCRIBE 16 1
-POST 16 1 0
-GET 16 1
-PAUSE 2000
-POST 16 1 1
-GET 16 1
-PAUSE 2000
-POST 16 1 2
-GET 16 1
+# CLEAR_BUTTONS  P1 elevator panel button (floor)
+POST CLEAR_BUTTONS 1 5
 PAUSE 2000
 
-# Floor panel to controller
-SUBSCRIBE 20 1
-POST 20 1 1
-GET 20 1
-PAUSE 2000
-POST 20 1 2
-GET 20 1
+# CLEAR_REQUEST (subtopic 0)  P1 hallway floor, P2 button (1 up, 2 down, 3 both)
+POST CLEAR_REQUEST 0 1 3
 PAUSE 2000
 
-SUBSCRIBE 24 1
-POST 24 1 1
-GET 24 1
-PAUSE 2000
-POST 24 1 0
-GET 24 1
+# ---- Part 2: drive the other programs ----
+
+# CABIN_CALL  P1 floor: Elevator Motion should move car 1 to floor 5
+POST CABIN_CALL 1 5
+PAUSE 20000
+
+# FIRE (subtopic 0)  P1 1 = fire alert, 0 = reset: Command Center should show the alarm
+POST FIRE 0 1
+PAUSE 5000
+POST FIRE 0 0
 PAUSE 2000
 
-# Controller to floor panel
-SUBSCRIBE 21 1
-POST 21 1 0
-GET 21 1
-PAUSE 2000
-
-SUBSCRIBE 22 1
-POST 22 1 0
-GET 22 1
-PAUSE 2000
-POST 22 1 1
-GET 22 1
-PAUSE 2000
-POST 22 1 2
-GET 22 1
-PAUSE 2000
-
-# Elevator 1 status: floor 1 idle, floor 3 up, floor 7 down
-SUBSCRIBE 23 1
-POST 23 1 4
-GET 23 1
-PAUSE 2000
-POST 23 1 13
-GET 23 1
-PAUSE 2000
-POST 23 1 30
-GET 23 1
+# DOOR_COMMAND  P1 0 close / 1 open: the door should open, then close
+POST DOOR_COMMAND 1 1
+PAUSE 5000
+POST DOOR_COMMAND 1 0

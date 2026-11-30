@@ -8,5 +8,4 @@ main\java\Panel\ElevatorPanel\ElevatorPanelGUI.class
 main\java\Panel\FloorPanel\FloorPanel.class
 main\java\Panel\SoundEffects.class
 main\java\Panel\Direction.class
-main\java\testing\PassengerDevicesManager$Subscription.class
 main\java\Panel\FloorPanel\FloorPanel$floorState.class
