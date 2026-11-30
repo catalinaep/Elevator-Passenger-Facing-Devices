@@ -31,6 +31,9 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>Main</mainClass>
+                    <options>
+                        <option>-Dmotion.mode=BUS_ONLY</option>
+                    </options>
                 </configuration>
             </plugin>
         </plugins>
