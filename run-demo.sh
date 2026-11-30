@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PORT=6000
 HOST=127.0.0.1
+PORT=6000
 TEST_SCRIPT="test-script.txt"
 
-# Extra args for the other apps
-COMMAND_CENTER_ARGS=""
-MOTION_ARGS=""
-DOOR_ARGS=""
+mkdir -p logs
 
 PIDS=()
-
 cleanup() {
   echo "Shutting down..."
   for pid in "${PIDS[@]:-}"; do
@@ -22,26 +18,31 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# Build and install all modules
-mvn clean install -DskipTests
+# Build and install
+mvn clean install
 
 # Software Bus
 mvn -pl :Software_Bus exec:java \
-  -Dexec.mainClass=SoftwareBus.SBMain \
-  "-Dexec.args=$PORT" &
+  -Dexec.mainClass=SoftwareBus.SBMain "-Dexec.args=$PORT" \
+  > logs/bus.log 2>&1 &
 PIDS+=($!)
 sleep 3
 
 # Command Center
-mvn -pl :command-center javafx:run "-Djavafx.args=$COMMAND_CENTER_ARGS" &
+mvn -pl :command-center javafx:run \
+  "-Djavafx.args=--connect $HOST $PORT" \
+  > logs/command-center.log 2>&1 &
 PIDS+=($!)
 
 # Elevator Motion
-mvn -pl :Elevator_Motion javafx:run "-Djavafx.args=$MOTION_ARGS" &
+mvn -pl :Elevator_Motion javafx:run \
+  "-Djavafx.args=--bus=$HOST:$PORT" \
+  > logs/motion.log 2>&1 &
 PIDS+=($!)
 
-# Elevator Door Assembly
-mvn -pl :Elevator_Door_Assembly javafx:run "-Djavafx.args=$DOOR_ARGS" &
+# Elevator Door Assembly (DoorGUI)
+mvn -pl :Elevator_Door_Assembly javafx:run \
+  > logs/door.log 2>&1 &
 PIDS+=($!)
 sleep 3
 

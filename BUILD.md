@@ -7,6 +7,7 @@ Build the entire elevator project, including each team's individual piece.
 ```
 elevator/
 ├── pom.xml                      Root pom.xml build
+├── run-demo.sh                  Starts whole elevator and the test script
 ├── build/                       POMs that build each submodule
 │   ├── software-bus/pom.xml
 │   ├── elevator-motion/pom.xml
@@ -61,7 +62,7 @@ mvn -pl :Software_Bus,:Passenger_Devices clean install
 
 ## 3. Run each piece
 
-Start the Software Bus first and use a seperate terminal for each program.
+Start the Software Bus first and use a separate terminal for each program. Every program connects to the one bus on 127.0.0.1:6000.
 
 ### Software Bus (port 6000)
 
@@ -71,10 +72,10 @@ mvn -pl :Software_Bus compile exec:java -Dexec.mainClass=SoftwareBus.SBMain "-De
 
 ### Passenger Facing Devices
 
-Install `Software_Bus` once and if it changes:
+Install `Software_Bus` once, and again whenever it changes:
 
 ```bash
-mvn -pl :Software_Bus install
+mvn -pl :Software_Bus install -DskipTests
 ```
 
 Then run the panels:
@@ -88,13 +89,13 @@ Arguments are `<bus host> <bus port> <script file>`.
 ### Command Center
 
 ```bash
-mvn -pl :command-center javafx:run
+mvn -pl :command-center javafx:run "-Djavafx.args=--connect 127.0.0.1 6000"
 ```
 
 ### Elevator Motion
 
 ```bash
-mvn -pl :Elevator_Motion javafx:run
+mvn -pl :Elevator_Motion javafx:run "-Djavafx.args=--bus=127.0.0.1:6000"
 ```
 
 ### Elevator Door Assembly

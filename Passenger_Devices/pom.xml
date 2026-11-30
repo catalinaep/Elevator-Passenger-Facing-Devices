@@ -23,7 +23,7 @@
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>PassengerFacingMain</mainClass>
+                    <mainClass>main.java.PassengerFacingMain</mainClass>
                 </configuration>
             </plugin>
         </plugins>

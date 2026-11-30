@@ -1,9 +1,9 @@
 testing\MessageHandler.class
 Panel\FloorPanel\FloorPanel.class
+main\java\PassengerFacingMain.class
 Panel\ElevatorPanel\ElevatorPanelGUI.class
 Panel\ElevatorPanel\ElevatorPanel.class
 testing\PassengerDevicesManager$Subscription.class
-PassengerFacingMain.class
 Panel\Direction.class
 Panel\FloorPanel\FloorPanelGUI.class
 Panel\FloorPanel\FloorPanel$floorState.class

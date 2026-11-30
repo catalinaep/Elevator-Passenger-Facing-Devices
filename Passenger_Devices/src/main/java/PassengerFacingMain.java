@@ -1,3 +1,5 @@
+package main.java;
+
 import Panel.ElevatorPanel.ElevatorPanel;
 import Panel.FloorPanel.FloorPanel;
 import javafx.application.Application;
