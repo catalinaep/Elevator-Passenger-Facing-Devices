@@ -1,7 +1,7 @@
-package Panel.FloorPanel;
+package main.java.Panel.FloorPanel;
 
-import Panel.Direction;
-import Panel.SoundEffects;
+import main.java.Panel.Direction;
+import main.java.Panel.SoundEffects;
 import javafx.scene.Node;
 
 import javax.swing.*;

@@ -1,6 +1,6 @@
-package Panel.FloorPanel;
+package main.java.Panel.FloorPanel;
 
-import Panel.Direction;
+import main.java.Panel.Direction;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

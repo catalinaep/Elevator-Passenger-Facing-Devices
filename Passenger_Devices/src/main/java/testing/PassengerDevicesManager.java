@@ -1,8 +1,8 @@
-package testing;
+package main.java.testing;
 
-import Panel.Direction;
-import Panel.ElevatorPanel.ElevatorPanel;
-import Panel.FloorPanel.FloorPanel;
+import main.java.Panel.Direction;
+import main.java.Panel.ElevatorPanel.ElevatorPanel;
+import main.java.Panel.FloorPanel.FloorPanel;
 import Utilities.Message;
 import Utilities.Protocol;
 import javafx.application.Platform;

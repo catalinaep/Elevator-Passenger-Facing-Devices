@@ -1,4 +1,4 @@
-package Panel;
+package main.java.Panel;
 
 import javafx.application.Platform;
 import javafx.scene.media.Media;

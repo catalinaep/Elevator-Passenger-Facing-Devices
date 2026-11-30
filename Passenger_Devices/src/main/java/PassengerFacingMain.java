@@ -1,7 +1,7 @@
 package main.java;
 
-import Panel.ElevatorPanel.ElevatorPanel;
-import Panel.FloorPanel.FloorPanel;
+import main.java.Panel.ElevatorPanel.ElevatorPanel;
+import main.java.Panel.FloorPanel.FloorPanel;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -9,7 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import testing.PassengerDevicesManager;
+import main.java.testing.PassengerDevicesManager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

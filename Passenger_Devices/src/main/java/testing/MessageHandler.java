@@ -1,4 +1,4 @@
-package testing;
+package main.java.testing;
 
 import Utilities.Message;
 

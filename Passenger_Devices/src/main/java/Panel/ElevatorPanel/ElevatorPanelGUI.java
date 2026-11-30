@@ -1,6 +1,6 @@
-package Panel.ElevatorPanel;
+package main.java.Panel.ElevatorPanel;
 
-import Panel.Direction;
+import main.java.Panel.Direction;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

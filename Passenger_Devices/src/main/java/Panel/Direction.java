@@ -1,4 +1,4 @@
-package Panel;
+package main.java.Panel;
 
 import java.util.Locale;
 
