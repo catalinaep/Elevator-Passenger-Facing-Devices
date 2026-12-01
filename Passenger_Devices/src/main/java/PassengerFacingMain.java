@@ -92,24 +92,6 @@ public class PassengerFacingMain extends Application {
         stage.setScene(new Scene(mainTabs, 1000, 850));
         stage.show();
 
-//        ElevatorPanel elevatorPanel = new ElevatorPanel(1);
-//        passengerDevicesManager.addElevatorPanel(elevatorPanel);
-//        VBox elevatorRoot = new VBox(10, new Label("Elevator 1"), elevatorPanel.getGui());
-//        elevatorRoot.setPadding(new Insets(15));
-//
-//        stage.setTitle("Elevator 1 Panel");
-//        stage.setScene(new Scene(elevatorRoot));
-//        stage.show();
-//
-//        FloorPanel floorPanel = new FloorPanel(1);
-//        passengerDevicesManager.addFloorPanel(floorPanel);
-//        VBox floorRoot = new VBox(10, new Label("Floor 1 Panel"), floorPanel.getGui());
-//        floorRoot.setPadding(new Insets(15));
-//
-//        Stage floorStage = new Stage();
-//        floorStage.setTitle("Floor 1 Panel");
-//        floorStage.setScene(new Scene(floorRoot));
-//        floorStage.show();
 
         scriptThread = new Thread(() -> {
             try {
