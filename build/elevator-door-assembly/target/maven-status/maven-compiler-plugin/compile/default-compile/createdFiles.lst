@@ -5,9 +5,9 @@ DoorTest.class
 Fire.class
 DoorTwin$1.class
 CCTest.class
-CCManager$FloorPanelsApi.class
 DoorBus.class
 DoorTwin.class
+CCManager$FloorPanelsApi.class
 DoorDash.class
 Main.class
 CCManager$Direction.class
@@ -24,10 +24,10 @@ CCTest$FakeFire.class
 CCManager.class
 DoorManager.class
 CCTest$FakeElevators.class
-CCManager$FireAlarmApi.class
 DoorGUI.class
-CCManager$ElevatorsApi.class
+CCManager$FireAlarmApi.class
 DoorTest$FakeDoor.class
+CCManager$ElevatorsApi.class
 DoorGUI$1.class
 CCBus.class
 CCTest$FakeCabinCalls.class
